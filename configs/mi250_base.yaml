@@ -1,0 +1,40 @@
+# Base configuration: single-node MI250 (2x GCD => 2 logical devices, 64GB each)
+seed: 1337
+
+# ---- Data ----
+manifest_path: data/mimic_train.jsonl
+manifest_val: data/mimic_val.jsonl
+manifest_test: data/mimic_test.jsonl
+image_root: /datasets/mimic-cxr-jpg/files
+image_size: 384
+target: impression
+max_length: 256
+
+# ---- Vision encoder ----
+vision:
+  model_name: google/vit-base-patch16-384
+  freeze: true
+  select_layer: -2
+
+# ---- Text decoder ----
+text:
+  model_name: microsoft/biogpt
+  use_lora: true
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  lora_target_modules: [q_proj, v_proj]
+  gradient_checkpointing: true
+
+# ---- Projector ----
+projector_hidden_dim: 2048
+
+# ---- Optimization ----
+epochs: 5
+batch_size: 8
+eval_batch_size: 4
+grad_accum: 4
+lr: 2.0e-4
+weight_decay: 0.01
+mixed_precision: bf16
+num_workers: 4

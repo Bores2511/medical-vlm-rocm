@@ -1,0 +1,35 @@
+# Single MI300X (192GB HBM3) configuration — fits 7B-class decoders without TP
+seed: 1337
+
+manifest_path: data/mimic_train.jsonl
+manifest_val: data/mimic_val.jsonl
+manifest_test: data/mimic_test.jsonl
+image_root: /datasets/mimic-cxr-jpg/files
+image_size: 512
+target: joint
+max_length: 384
+
+vision:
+  model_name: microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224
+  freeze: true
+  select_layer: -2
+
+text:
+  model_name: meta-llama/Llama-3.2-3B
+  use_lora: true
+  lora_r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+  gradient_checkpointing: true
+
+projector_hidden_dim: 4096
+
+epochs: 3
+batch_size: 16
+eval_batch_size: 8
+grad_accum: 2
+lr: 1.0e-4
+weight_decay: 0.01
+mixed_precision: bf16
+num_workers: 8
